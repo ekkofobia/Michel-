@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="site-title">Michel Jackson | Gestão Vitícola</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap" rel="stylesheet">
+    <style>
+        /* GARANTE QUE O NAVEGADOR POSSA SCROLLAR */
+        html { 
+            scroll-behavior: smooth !important; 
+            height: auto !important; 
+            overflow-y: auto !important;
+        }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #000; 
+            color: white; 
+            margin: 0; 
+            padding: 0;
+            min-height: 100vh;
+            display: block; /* Mudado de flex para block para não travar altura */
+        }
+        
+        /* CONTAINER CENTRALIZADO ESTILO APP */
+        .app-wrapper {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+            background-color: #050505;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 100px rgba(0,0,0,0.5);
+        }
+
+        /* ESTADO DE LOADING */
+        body.loading { overflow: hidden !important; }
+
+        .neon-green { color: #00ff88; }
+        .bg-neon { background-color: #00ff88; }
+
+        /* LOADER */
+        #loader { position: fixed; inset: 0; background: #050505; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: transform 0.8s cubic-bezier(0.87, 0, 0.13, 1); }
+        .loader-content { display: flex; flex-direction: column; align-items: flex-end; }
+        .loader-name { font-weight: 900; font-size: 26px; font-style: italic; text-transform: uppercase; padding-right: 12px; }
+        .he-container { display: flex; gap: 6px; margin-top: -2px; height: 28px; justify-content: flex-end; width: 100%; }
+        .he { color: #00ff88; font-weight: 900; font-style: italic; opacity: 0; font-size: 21.6px; animation: pulse 0.8s ease-in-out infinite alternate; }
+        @keyframes pulse { from { opacity: 0.1; transform: scale(0.9); } to { opacity: 1; transform: scale(1.1); } }
+        .loader-hidden { transform: translateY(-100%); pointer-events: none; }
+
+        /* ANIMAÇÃO DE SUBIDA (RESTAURADA E MELHORADA) */
+        .reveal-up { opacity: 0; transform: translateY(60px); transition: all 1s cubic-bezier(0.22, 1, 0.36, 1); }
+        .reveal-up.active { opacity: 1; transform: translateY(0); }
+
+        .flag-btn { filter: grayscale(100%) brightness(0.8); transition: 0.3s; opacity: 0.5; cursor: pointer; border: 1px solid #27272a; }
+        .flag-btn.active { filter: grayscale(0%) brightness(1.2); opacity: 1; border-color: #00ff88; }
+
+        /* PILLS */
+        .pill-card { background: rgba(24, 24, 27, 0.6); border: 1px solid #3f3f46; padding: 10px 4px; border-radius: 8px; font-size: 8px; font-weight: 800; text-transform: uppercase; color: #a1a1aa; text-align: center; display: flex; align-items: center; justify-content: center; min-height: 48px; cursor: pointer; transition: 0.2s; }
+        .pill-card:hover { border-color: #00ff88; color: white; background: rgba(0, 255, 136, 0.05); }
+
+        /* MODAL */
+        #desc-modal { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.9); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 20px; }
+        .modal-content { background: #0c0c0e; border: 1px solid #27272a; border-top: 4px solid #00ff88; padding: 30px; border-radius: 20px; max-width: 340px; width: 100%; }
+    </style>
+</head>
+<body class="antialiased loading">
+
+    <div id="loader">
+        <div class="loader-content">
+            <div class="loader-name">MICHEL <span class="neon-green">JACKSON</span></div>
+            <div class="he-container"><span class="he" style="animation-delay: 0.1s">he</span><span class="he" style="animation-delay: 0.4s">he</span></div>
+        </div>
+    </div>
+
+    <div class="app-wrapper">
+        <div id="desc-modal" onclick="closeModal()">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <h4 id="modal-title" class="text-[#00ff88] font-black uppercase italic text-xl mb-4"></h4>
+                <p id="modal-text" class="text-zinc-400 text-[14px] leading-relaxed italic"></p>
+                <button onclick="closeModal()" class="mt-8 w-full py-4 bg-white text-black text-[11px] font-black uppercase tracking-widest rounded-xl lang-key" data-key="modal-close">Fechar</button>
+            </div>
+        </div>
+
+        <header class="w-full py-4 px-4 border-b border-zinc-900 flex justify-between items-center sticky top-0 bg-[#050505]/95 z-50 reveal-up">
+            <div class="flex items-center gap-3">
+                <div class="font-black italic uppercase text-white text-lg">MICH<span class="neon-green">EL</span></div>
+                <div class="flex gap-1.5">
+                    <button onclick="changeLang('pt')" id="btn-pt" class="flag-btn active rounded-sm overflow-hidden w-[26px] h-[20px]"><img src="https://flagcdn.com/h40/br.png" class="w-full h-full object-cover"></button>
+                    <button onclick="changeLang('es')" id="btn-es" class="flag-btn rounded-sm overflow-hidden w-[26px] h-[20px]"><img src="https://flagcdn.com/h40/cl.png" class="w-full h-full object-cover"></button>
+                    <button onclick="changeLang('en')" id="btn-en" class="flag-btn rounded-sm overflow-hidden w-[26px] h-[20px]"><img src="https://flagcdn.com/h40/us.png" class="w-full h-full object-cover"></button>
+                </div>
+            </div>
+            <a href="https://wa.me/557481206296" target="_blank" class="bg-white text-black text-[10px] px-4 py-2 rounded-full font-bold uppercase tracking-widest lang-key" data-key="btn-proposal">Solicitar Proposta</a>
+        </header>
+
+        <section class="py-10 px-4 border-b border-zinc-900 reveal-up">
+            <div class="flex flex-row items-center justify-between gap-2 mb-8">
+                <div class="flex-1">
+                    <h1 class="text-[32px] font-black leading-none uppercase italic tracking-tighter lang-key" data-key="hero-1">Gestão de Alta</h1>
+                    <h2 class="text-[32px] font-black uppercase italic tracking-tighter neon-green leading-none mb-3 lang-key" data-key="hero-2">Performance</h2>
+                    <p class="text-zinc-400 text-[10px] leading-tight max-w-[180px] lang-key" data-key="hero-sub">Viticultura de precisão e gestão de equipes para uva de mesa e vinhos finos.</p>
+                </div>
+                <div class="flex flex-col items-center shrink-0">
+                    <div class="w-24 h-24 overflow-hidden rounded-full border-2 border-[#00ff88]">
+                        <img src="https://res.cloudinary.com/dwrq06fta/image/upload/f_auto,q_auto/Novo_projeto_264_35A9E47_jvwsk2.png" class="w-full h-full object-cover">
+                    </div>
+                    <p class="text-[11px] font-black uppercase text-white mt-2">Michel Jackson</p>
+                    <p class="text-[9px] text-zinc-500 font-medium uppercase lang-key" data-key="job">Gerente de Produção</p>
+                </div>
+            </div>
+
+            <div class="bg-zinc-900/40 p-4 rounded-2xl border border-zinc-800 mb-6">
+                <h2 class="text-[9px] font-black text-[#00ff88] uppercase tracking-widest mb-2 italic lang-key" data-key="sum-label">Resumo Profissional</h2>
+                <p class="text-[11px] text-zinc-300 leading-relaxed italic lang-key" data-key="sum-content">Gerente de Produção Uva de Mesa (Arra), com expertise em viticultura de precisão, gestão de equipes e produção de uvas premium de alto padrão.</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+                <div class="bg-zinc-900/60 border border-zinc-800 p-3 rounded-xl text-center"><p class="text-[#00ff88] font-black text-lg">+5mil</p><p class="text-[8px] text-zinc-500 uppercase lang-key" data-key="st-1">Hectares gerenciados</p></div>
+                <div class="bg-zinc-900/60 border border-zinc-800 p-3 rounded-xl text-center"><p class="text-[#00ff88] font-black text-lg">15 anos</p><p class="text-[8px] text-zinc-500 uppercase lang-key" data-key="st-2">de experiência</p></div>
+                <div class="bg-zinc-900/60 border border-zinc-800 p-3 rounded-xl text-center"><p class="text-[#00ff88] font-black text-[13px] uppercase lang-key" data-key="st-3">Especialista</p><p class="text-[8px] text-zinc-500 uppercase lang-key" data-key="st-3b">em 5 variedades</p></div>
+            </div>
+        </section>
+
+        <section class="py-12 px-5 bg-zinc-950 border-b border-zinc-900 reveal-up">
+            <h2 class="text-[11px] font-black text-white uppercase tracking-[0.3em] mb-8 border-l-2 border-[#00ff88] pl-3 italic lang-key" data-key="exp-label">Experiência Profissional</h2>
+            <div class="space-y-10">
+                <div>
+                    <div class="flex justify-between items-start mb-1">
+                        <h3 class="text-base font-black uppercase text-white lang-key" data-key="job-1">Gerente de Produção</h3>
+                        <span class="text-[9px] bg-zinc-900 text-zinc-500 px-2 py-1 rounded font-bold">2019 – ATUAL</span>
+                    </div>
+                    <p class="text-[12px] neon-green font-bold uppercase mb-4">Vinícola Aurora / Vinhedos do Vale</p>
+                    <div class="space-y-3">
+                        <div class="bg-zinc-900/30 p-4 rounded-lg border border-zinc-800">
+                            <p class="text-[11px] font-bold text-white uppercase mb-1 italic lang-key" data-key="top-1">● Planejamento & Técnica</p>
+                            <p class="text-[12px] text-zinc-400 lang-key" data-key="desc-1">Redução de 30% de agroquímicos; Implementação de MIP e gestão de irrigação/fertirrigação.</p>
+                        </div>
+                        <div class="bg-zinc-900/30 p-4 rounded-lg border border-zinc-800">
+                            <p class="text-[11px] font-bold text-white uppercase mb-1 italic lang-key" data-key="top-2">● Liderança & Qualidade</p>
+                            <p class="text-[12px] text-zinc-400 lang-key" data-key="desc-2">Coordenação de 25 colaboradores; Monitoramento de °Brix; Certificações GlobalG.A.P. e ISO 22000.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="pt-6 border-t border-zinc-900">
+                    <div class="flex justify-between items-start mb-1">
+                        <h3 class="text-base font-black uppercase text-white lang-key" data-key="job-2">Supervisor de Campo</h3>
+                        <span class="text-[9px] bg-zinc-900 text-zinc-500 px-2 py-1 rounded font-bold">2015 – 2018</span>
+                    </div>
+                    <p class="text-[12px] text-zinc-500 font-bold uppercase mb-2">Vinícola Garibaldi</p>
+                    <p class="text-[12px] text-zinc-400 leading-relaxed italic lang-key" data-key="desc-3">Suporte na transição de vinhedos para variedades viníferas de alta qualidade em 80ha.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-12 px-5 bg-black reveal-up">
+            <h2 class="text-[10px] font-black text-[#00ff88] uppercase tracking-[0.2em] mb-6 text-center italic lang-key" data-key="edu-label">Expertise & Qualificações</h2>
+            <div id="expertise-grid" class="grid grid-cols-3 gap-2 mb-10"></div>
+            <div class="space-y-4 pt-6 border-t border-zinc-900">
+                <div class="flex items-start gap-3">
+                    <div class="w-1.5 h-1.5 bg-neon rounded-full mt-1.5"></div>
+                    <div><p class="text-[10px] font-black uppercase text-white lang-key" data-key="grad-1">Engenharia Agronômica</p><p class="text-zinc-500 text-[9px] uppercase font-bold">UCS - Caxias do Sul | 2014</p></div>
+                </div>
+                <div class="flex items-start gap-3">
+                    <div class="w-1.5 h-1.5 bg-neon rounded-full mt-1.5"></div>
+                    <div><p class="text-[10px] font-black uppercase text-white lang-key" data-key="grad-2">Esp. Viticultura e Enologia</p><p class="text-zinc-500 text-[9px] uppercase font-bold">Embrapa Uva e Vinho | 2016</p></div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="py-12 px-5 text-center border-t border-zinc-900 bg-zinc-950 reveal-up">
+            <h2 class="text-xl font-black italic mb-6 uppercase text-white lang-key" data-key="f-sub">Consultoria e Gestão Vitícola</h2>
+            <a href="https://wa.me/557481206296" target="_blank" class="bg-white text-black font-black py-4 px-8 rounded-2xl text-[11px] uppercase tracking-widest block lang-key" data-key="f-btn">WhatsApp</a>
+        </footer>
+    </div>
+
+    <script>
+        let currentLang = 'pt';
+        const trans = {
+            pt: {
+                title: "Michel Jackson | Gestão Vitícola", "btn-proposal": "Solicitar Proposta", "hero-1": "Gestão de Alta", "hero-2": "Performance", "hero-sub": "Viticultura de precisão e gestão de equipes para uva de mesa e vinhos finos.", "job": "Gerente de Produção", "sum-label": "Resumo Profissional", "sum-content": "Gerente de Produção Uva de Mesa (Arra), com expertise em viticultura de precisão, gestão de equipes e produção de uvas premium de alto padrão.", "st-1": "Hectares gerenciados", "st-2": "de experiência", "st-3": "Especialista", "st-3b": "em 5 variedades", "exp-label": "Experiência Profissional", "job-1": "Gerente de Produção", "top-1": "● Planejamento & Técnica", "desc-1": "Redução de 30% de agroquímicos; Implementação de MIP e gestão de irrigação/fertirrigação.", "top-2": "● Liderança & Qualidade", "desc-2": "Coordenação de 25 colaboradores; Monitoramento de °Brix; Certificações GlobalG.A.P. e ISO 22000.", "job-2": "Supervisor de Campo", "desc-3": "Suporte na transição de vinhedos para variedades viníferas de alta qualidade em 80ha.", "edu-label": "Expertise & Qualificações", "grad-1": "Engenharia Agronômica", "grad-2": "Esp. Viticultura e Enologia", "f-sub": "Consultoria e Gestão Vitícola", "f-btn": "WhatsApp", "modal-close": "Fechar",
+                pills: [
+                    ["Planejamento Estratégico", "Definição de metas de safra e alinhamento com mercado."],
+                    ["Gestão de Equipes", "Coordenação de funcionários em poda, desbaste e colheita."],
+                    ["Controle Fitossanitário", "Manejo integrado de pragas e doenças para proteção."],
+                    ["Monitoramento Qualidade", "Controle rigoroso do BRIX e calibre dos bagos."],
+                    ["Certificações", "Selos GlobalGAP e GRASP para exportação."],
+                    ["Otimização de Custos", "Redução de desperdício e maximização da margem."],
+                    ["Manejo de Irrigação", "Gotejamento e fertirrigação para doçura e calibre."],
+                    ["Rastreabilidade", "Registro completo do campo à embalagem final."],
+                    ["Inovação Tecnológica", "Coberturas plásticas, drones e softwares de gestão."],
+                    ["Colheita Coordenada", "Programação conforme maturação ideal para exportação."],
+                    ["Poda Técnica", "Corte para balancear carga e qualidade comercial."],
+                    ["Análise de Solo", "Correção de nutrientes para sustentar produtividade."],
+                    ["Treinamento Equipes", "Capacitação em manejo pós-colheita e segurança."],
+                    ["Logística Pós-Colheita", "Pré-resfriamento rápido para preservar vida útil."],
+                    ["Viticultura de Precisão", "Sensores e aplicação localizada conforme necessidade."]
+                ]
+            },
+            es: {
+                title: "Michel Jackson | Gestión Vitícola", "btn-proposal": "Solicitar Propuesta", "hero-1": "Gestión de Alta", "hero-2": "Performance", "hero-sub": "Viticultura de precisión.", "job": "Gerente de Producción", "sum-label": "Resumen Profesional", "sum-content": "Gerente de Producción de Uva de Mesa (Arra).", "st-1": "Hectáreas gestionadas", "st-2": "de experiencia", "st-3": "Especialista", "st-3b": "en 5 variedades", "exp-label": "Experiencia Profesional", "job-1": "Gerente de Producción", "top-1": "● Planificación", "desc-1": "Reducción de 30% de agroquímicos.", "top-2": "● Liderazgo", "desc-2": "Coordinación de empleados.", "job-2": "Supervisor de Campo", "desc-3": "Soporte en la transición de viñedos.", "edu-label": "Experticia", "grad-1": "Ingeniería Agronómica", "grad-2": "Esp. Viticultura", "f-sub": "Consultoría", "f-btn": "WhatsApp", "modal-close": "Cerrar",
+                pills: [] 
+            },
+            en: {
+                title: "Michel Jackson | Viticulture Management", "btn-proposal": "Request Proposal", "hero-1": "High Performance", "hero-2": "Management", "hero-sub": "Precision viticulture.", "job": "Production Manager", "sum-label": "Professional Summary", "sum-content": "Table Grape Production Manager (Arra).", "st-1": "Managed Hectares", "st-2": "years of experience", "st-3": "Specialist", "st-3b": "in 5 varieties", "exp-label": "Professional Experience", "job-1": "Production Manager", "top-1": "● Planning", "desc-1": "30% reduction in agrochemicals.", "top-2": "● Leadership", "desc-2": "Coordinating employees.", "job-2": "Field Supervisor", "desc-3": "Support in transitioning vineyards.", "edu-label": "Expertise", "grad-1": "Agronomic Engineering", "grad-2": "Viticulture Specialist", "f-sub": "Consulting", "f-btn": "WhatsApp", "modal-close": "Close",
+                pills: []
+            }
+        };
+
+        function startAnimations() {
+            document.body.classList.remove('loading');
+            const elements = document.querySelectorAll('.reveal-up');
+            elements.forEach((el, index) => {
+                setTimeout(() => { el.classList.add('active'); }, index * 180);
+            });
+        }
+
+        function renderPills() {
+            const grid = document.getElementById('expertise-grid'); grid.innerHTML = '';
+            const list = trans[currentLang].pills.length > 0 ? trans[currentLang].pills : trans['pt'].pills;
+            list.forEach((pill, i) => {
+                const d = document.createElement('div'); d.className = 'pill-card'; d.innerText = pill[0];
+                d.onclick = () => openModal(i); grid.appendChild(d);
+            });
+        }
+
+        function openModal(i) {
+            const list = trans[currentLang].pills.length > 0 ? trans[currentLang].pills : trans['pt'].pills;
+            const p = list[i]; document.getElementById('modal-title').innerText = p[0]; document.getElementById('modal-text').innerText = p[1];
+            document.getElementById('desc-modal').style.display = 'flex'; document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() { document.getElementById('desc-modal').style.display = 'none'; document.body.style.overflow = 'auto'; }
+
+        function changeLang(l) {
+            currentLang = l; document.querySelectorAll('.flag-btn').forEach(b => b.classList.remove('active')); document.getElementById(`btn-${l}`).classList.add('active');
+            document.querySelectorAll('.lang-key').forEach(el => { const k = el.getAttribute('data-key'); if (trans[l][k]) el.innerText = trans[l][k]; });
+            renderPills();
+        }
+
+        window.addEventListener('load', () => {
+            renderPills();
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('loader-hidden');
+                startAnimations();
+            }, 1200);
+        });
+    </script>
+</body>
+</html>
